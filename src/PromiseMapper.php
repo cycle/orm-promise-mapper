@@ -35,7 +35,9 @@ class PromiseMapper extends DatabaseMapper implements RelationCleanerInterface
         $this->entity = $this->schema->define($role, SchemaInterface::ENTITY);
         $this->children = $this->schema->define($role, SchemaInterface::CHILDREN) ?? [];
         $this->discriminator = $this->schema->define($role, SchemaInterface::DISCRIMINATOR) ?? $this->discriminator;
-        $this->hydrator = new Hydrator();
+        /** @var list<non-empty-string> $relations */
+        $relations = \array_keys($this->relationMap->getRelations());
+        $this->hydrator = new Hydrator($relations);
 
         $this->instantiator = new Instantiator\Instantiator();
     }
@@ -101,8 +103,6 @@ class PromiseMapper extends DatabaseMapper implements RelationCleanerInterface
     #[\Override]
     public function cleanRelations(object $entity): void
     {
-        /** @var list<non-empty-string> $names */
-        $names = \array_keys($this->relationMap->getRelations());
-        $this->hydrator->unset($entity, $names);
+        $this->hydrator->unsetRelations($entity);
     }
 }

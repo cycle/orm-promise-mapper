@@ -233,12 +233,12 @@ final class HydratorTest
         Assert::false(\array_key_exists('registry', (new Hydrator())->extract(new Base())));
     }
 
-    public function testUnsetRemovesPropertiesOfAnyVisibilityIncludingPrivateOfParentClass(): void
+    public function testUnsetRelationsRemovesPropertiesOfAnyVisibilityIncludingPrivateOfParentClass(): void
     {
-        $hydrator = new Hydrator();
+        $hydrator = new Hydrator(['level', 'secret', 'shadowed']);
         $entity = $hydrator->hydrate(new Child(), ['id' => 1, 'level' => 'senior', 'secret' => 'xyz']);
 
-        $hydrator->unset($entity, ['level', 'secret', 'shadowed']);
+        $hydrator->unsetRelations($entity);
 
         Assert::same($entity->id, 1);
         Assert::false((new \ReflectionProperty(Base::class, 'level'))->isInitialized($entity));
@@ -246,12 +246,12 @@ final class HydratorTest
         Assert::false((new \ReflectionProperty(Child::class, 'shadowed'))->isInitialized($entity));
     }
 
-    public function testUnsetSkipsReadonlyAndUnknownProperties(): void
+    public function testUnsetRelationsSkipsReadonlyAndUnknownProperties(): void
     {
-        $hydrator = new Hydrator();
+        $hydrator = new Hydrator(['name', 'missing']);
         $entity = $hydrator->hydrate(new Child(), ['name' => 'bob']);
 
-        $hydrator->unset($entity, ['name', 'missing']);
+        $hydrator->unsetRelations($entity);
 
         Assert::same($entity->name, 'bob');
     }

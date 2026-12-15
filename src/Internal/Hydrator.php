@@ -25,17 +25,20 @@ final class Hydrator
     private array $unsetters = [];
 
     /**
-     * Unsets the named properties, private ones of parent classes included, so the entity no longer holds
-     * what they referenced. Keys without a matching property are skipped, and so are readonly and virtual
-     * properties, which cannot be unset.
-     *
-     * The names must not change between calls for one class: the unsetters are cached by class.
-     *
-     * @param list<non-empty-string> $names
+     * @param list<non-empty-string> $relations Names of the properties {@see unsetRelations()} unsets.
      */
-    public function unset(object $entity, array $names): void
+    public function __construct(
+        private readonly array $relations = [],
+    ) {}
+
+    /**
+     * Unsets the relation properties, private ones of parent classes included, so the entity no longer holds
+     * the entities they referenced. Names without a matching property are skipped, and so are readonly and
+     * virtual properties, which cannot be unset.
+     */
+    public function unsetRelations(object $entity): void
     {
-        foreach ($this->unsetters($entity::class, $names) as [$unsetter, $scoped]) {
+        foreach ($this->unsetters($entity::class) as [$unsetter, $scoped]) {
             $unsetter($entity, $scoped);
         }
     }
@@ -127,14 +130,13 @@ final class Hydrator
      * that declares it.
      *
      * @param class-string $class
-     * @param list<non-empty-string> $names
      * @return list<array{\Closure(object, list<non-empty-string>): void, list<non-empty-string>}>
      */
-    private function collectUnsetters(string $class, array $names): array
+    private function collectUnsetters(string $class): array
     {
         $properties = $this->properties($class);
         $byScope = [];
-        foreach ($names as $name) {
+        foreach ($this->relations as $name) {
             $property = $properties[$name] ?? null;
             if ($property !== null && !$property->isReadOnly() && !self::isVirtual($property)) {
                 $byScope[$property->class][] = $name;
@@ -160,12 +162,11 @@ final class Hydrator
      *
      * @infection-ignore-all
      * @param class-string $class
-     * @param list<non-empty-string> $names
      * @return list<array{\Closure(object, list<non-empty-string>): void, list<non-empty-string>}>
      */
-    private function unsetters(string $class, array $names): array
+    private function unsetters(string $class): array
     {
-        return $this->unsetters[$class] ??= $this->collectUnsetters($class, $names);
+        return $this->unsetters[$class] ??= $this->collectUnsetters($class);
     }
 
     /**
