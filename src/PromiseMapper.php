@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cycle\ORM\PromiseMapper;
 
 use Cycle\ORM\Mapper\DatabaseMapper;
+use Cycle\ORM\Mapper\RelationCleanerInterface;
 use Cycle\ORM\Mapper\Traits\SingleTableTrait;
 use Cycle\ORM\ORMInterface;
 use Cycle\ORM\PromiseMapper\Internal\Hydrator;
@@ -17,7 +18,7 @@ use Doctrine\Instantiator;
  * Provide the ability to carry data over the specific class instances. Supports table inheritance using
  * hidden entity field.
  */
-class PromiseMapper extends DatabaseMapper
+class PromiseMapper extends DatabaseMapper implements RelationCleanerInterface
 {
     use SingleTableTrait;
 
@@ -92,5 +93,16 @@ class PromiseMapper extends DatabaseMapper
             $this->extract($entity),
             $this->relationMap->getRelations(),
         );
+    }
+
+    /**
+     * Readonly relation properties keep their value: they cannot be unset.
+     */
+    #[\Override]
+    public function cleanRelations(object $entity): void
+    {
+        /** @var list<non-empty-string> $names */
+        $names = \array_keys($this->relationMap->getRelations());
+        $this->hydrator->unset($entity, $names);
     }
 }

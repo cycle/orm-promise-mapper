@@ -104,6 +104,21 @@ $userId = $post->user->fetch()->id;
 $tagName = $post->tag->name;
 ```
 
+### Freeing entities on heap clean
+
+The mapper takes a lazy relation from the heap when its entity is already there, so entities loaded together often link each other: a user holds its posts and each post holds the user. Once the heap forgets them, such a graph waits for the garbage collector. With `withCleanHeapRelations()`, `Heap::clean()` unsets the relation properties of the entities it forgets, and the graph is freed at once:
+
+```php
+$orm = $orm->with(options: (new \Cycle\ORM\Options())->withCleanHeapRelations(true));
+
+foreach ($batches as $batch) {
+    // load and process the batch ...
+    $orm->getHeap()->clean(); // the entities of the batch lose their relations
+}
+```
+
+After the clean, an entity keeps its column values but not its relations. Readonly relation properties keep their value, as they cannot be unset.
+
 ## Testing
 
 Tests run on [Testo](https://github.com/php-testo/testo) through the `cycle/testing` harness: `tests/Unit` needs no
