@@ -51,6 +51,11 @@ class PromiseMapper extends DatabaseMapper implements DisposingMapperInterface
         return $this->instantiator->instantiate($class);
     }
 
+    /**
+     * @template T of object
+     * @param T $entity
+     * @return T
+     */
     #[\Override]
     public function hydrate(object $entity, array $data): object
     {
