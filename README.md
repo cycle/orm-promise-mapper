@@ -106,10 +106,10 @@ $tagName = $post->tag->name;
 
 ### Freeing entities on heap clean
 
-The mapper takes a lazy relation from the heap when its entity is already there, so entities loaded together often link each other: a user holds its posts and each post holds the user. Once the heap forgets them, such a graph waits for the garbage collector. With `withCleanHeapRelations()`, `Heap::clean()` unsets the relation properties of the entities it forgets, and the graph is freed at once:
+The mapper takes a lazy relation from the heap when its entity is already there, so entities loaded together often link each other: a user holds its posts and each post holds the user. Once the heap forgets them, such a graph waits for the garbage collector. With `withDisposeOnHeapClean()`, `Heap::clean()` unsets the relation properties of the entities it forgets, and the graph is freed at once:
 
 ```php
-$orm = $orm->with(options: (new \Cycle\ORM\Options())->withCleanHeapRelations(true));
+$orm = $orm->with(options: (new \Cycle\ORM\Options())->withDisposeOnHeapClean(true));
 
 foreach ($batches as $batch) {
     // load and process the batch ...
@@ -117,7 +117,7 @@ foreach ($batches as $batch) {
 }
 ```
 
-After the clean, an entity keeps its column values but not its relations. Readonly relation properties keep their value, as they cannot be unset.
+After the clean, an entity keeps its column values but not its relations, and must not be used as an entity of the ORM: do not persist it. Readonly relation properties keep their value, as they cannot be unset.
 
 ## Testing
 

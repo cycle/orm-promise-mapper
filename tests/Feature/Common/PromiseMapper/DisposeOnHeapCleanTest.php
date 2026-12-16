@@ -20,12 +20,12 @@ use Testo\Test;
  * A user loaded with its comments, each comment pointing back to the user: the entities link each other,
  * so only the garbage collector frees them once the heap forgets them, unless the clean unsets the links.
  */
-final class RelationCleaningTest extends PromiseMapperTestCase
+final class DisposeOnHeapCleanTest extends PromiseMapperTestCase
 {
     #[Test]
     public function heapCleanUnsetsRelationsOfBothSides(): void
     {
-        $this->withOptions(cleanHeapRelations: true);
+        $this->withOptions(dispose: true);
         $user = $this->loadUserWithComments();
         $comment = $user->comments[0];
         Assert::same($comment->user, $user);
@@ -41,7 +41,7 @@ final class RelationCleaningTest extends PromiseMapperTestCase
     #[Test]
     public function heapCleanFreesLinkedEntitiesWithoutGarbageCollector(): void
     {
-        $this->withOptions(cleanHeapRelations: true);
+        $this->withOptions(dispose: true);
 
         Assert::null($this->userAfterHeapClean()->get());
     }
@@ -49,7 +49,7 @@ final class RelationCleaningTest extends PromiseMapperTestCase
     #[Test]
     public function heapCleanKeepsRelationsWithoutOption(): void
     {
-        $this->withOptions(cleanHeapRelations: false);
+        $this->withOptions(dispose: false);
 
         Assert::notNull($this->userAfterHeapClean()->get());
     }
@@ -120,9 +120,9 @@ final class RelationCleaningTest extends PromiseMapperTestCase
         ]));
     }
 
-    private function withOptions(bool $cleanHeapRelations): void
+    private function withOptions(bool $dispose): void
     {
-        $this->orm = $this->orm->with(options: (new Options())->withCleanHeapRelations($cleanHeapRelations));
+        $this->orm = $this->orm->with(options: (new Options())->withDisposeOnHeapClean($dispose));
     }
 
     private function loadUserWithComments(): User
