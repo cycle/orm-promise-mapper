@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/cycle/orm-promise-mapper/compare/2.0.0...2.1.0) (2026-12-19)
+
+
+### Features
+
+* unset the relations of an entity the heap clean forgets ([#29](https://github.com/cycle/orm-promise-mapper/issues/29)) ([cda735a](https://github.com/cycle/orm-promise-mapper/commit/cda735a2014784772bf72a88a7fddaaa72c4ead1))
+
 ## [2.0.0](https://github.com/cycle/orm-promise-mapper/compare/1.1.0...2.0.0) (2026-11-21)
 
 
