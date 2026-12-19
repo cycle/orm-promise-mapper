@@ -53,14 +53,16 @@ final class Hydrator
      *
      * @template T of object
      * @param T $entity
+     * @param array<array-key, mixed> $data
      * @return T
      * @throws \Error When a readonly property already holds a different value.
      */
     public function hydrate(object $entity, array $data): object
     {
         $properties = $this->properties($entity::class);
+        /** @var mixed $value */
         foreach ($data as $name => $value) {
-            $property = $properties[$name] ?? null;
+            $property = \is_string($name) ? $properties[$name] ?? null : null;
             if ($property === null || $property->isReadOnly() && $property->isInitialized($entity)
                 && Node::compare($property->getValue($entity), $value) === 0) {
                 continue;
@@ -82,6 +84,7 @@ final class Hydrator
         $result = [];
         foreach ($this->properties($entity::class) as $name => $property) {
             if ($property->isInitialized($entity) && !self::isVirtual($property)) {
+                /** @var mixed */
                 $result[$name] = $property->getValue($entity);
             }
         }
@@ -145,11 +148,16 @@ final class Hydrator
 
         $unsetters = [];
         foreach ($byScope as $scope => $scopedNames) {
-            $unsetter = \Closure::bind(static function (object $entity, array $names): void {
-                foreach ($names as $name) {
-                    unset($entity->{$name});
-                }
-            }, null, $scope);
+            $unsetter = \Closure::bind(
+                /** @param list<non-empty-string> $names */
+                static function (object $entity, array $names): void {
+                    foreach ($names as $name) {
+                        unset($entity->{$name});
+                    }
+                },
+                null,
+                $scope,
+            );
             \assert($unsetter !== null);
             $unsetters[] = [$unsetter, $scopedNames];
         }
