@@ -21,6 +21,28 @@ final class Hydrator
     /** @var array<class-string, array<non-empty-string, \ReflectionProperty>> */
     private array $properties = [];
 
+    /** @var array<class-string, list<array{\Closure(object, list<non-empty-string>): void, list<non-empty-string>}>> */
+    private array $unsetters = [];
+
+    /**
+     * @param list<non-empty-string> $relations Names of the properties {@see unsetRelations()} unsets.
+     */
+    public function __construct(
+        private readonly array $relations = [],
+    ) {}
+
+    /**
+     * Unsets the relation properties, private ones of parent classes included, so the entity no longer holds
+     * the entities they referenced. Names without a matching property are skipped, and so are readonly and
+     * virtual properties, which cannot be unset.
+     */
+    public function unsetRelations(object $entity): void
+    {
+        foreach ($this->unsetters($entity::class) as [$unsetter, $scoped]) {
+            $unsetter($entity, $scoped);
+        }
+    }
+
     /**
      * Keys without a matching property are skipped, and so are readonly properties that already hold
      * an equal value: the ORM writes back the values it has just stored, a constructor-set one
@@ -101,6 +123,50 @@ final class Hydrator
         }
 
         return $properties;
+    }
+
+    /**
+     * One unsetter per declaring class: a private property can only be unset in the scope of the class
+     * that declares it.
+     *
+     * @param class-string $class
+     * @return list<array{\Closure(object, list<non-empty-string>): void, list<non-empty-string>}>
+     */
+    private function collectUnsetters(string $class): array
+    {
+        $properties = $this->properties($class);
+        $byScope = [];
+        foreach ($this->relations as $name) {
+            $property = $properties[$name] ?? null;
+            if ($property !== null && !$property->isReadOnly() && !self::isVirtual($property)) {
+                $byScope[$property->class][] = $name;
+            }
+        }
+
+        $unsetters = [];
+        foreach ($byScope as $scope => $scopedNames) {
+            $unsetter = \Closure::bind(static function (object $entity, array $names): void {
+                foreach ($names as $name) {
+                    unset($entity->{$name});
+                }
+            }, null, $scope);
+            \assert($unsetter !== null);
+            $unsetters[] = [$unsetter, $scopedNames];
+        }
+
+        return $unsetters;
+    }
+
+    /**
+     * Dropping the cache changes nothing a test can observe, only the cost.
+     *
+     * @infection-ignore-all
+     * @param class-string $class
+     * @return list<array{\Closure(object, list<non-empty-string>): void, list<non-empty-string>}>
+     */
+    private function unsetters(string $class): array
+    {
+        return $this->unsetters[$class] ??= $this->collectUnsetters($class);
     }
 
     /**

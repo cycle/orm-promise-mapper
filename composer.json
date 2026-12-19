@@ -4,7 +4,7 @@
     "description": "Promise mapper for Cycle ORM",
     "require": {
         "php": ">=8.2",
-        "cycle/orm": "^2.19",
+        "cycle/orm": "^2.20",
         "doctrine/instantiator": "^2.0",
         "symfony/polyfill-php83": "^1.33"
     },

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cycle\ORM\PromiseMapper;
 
 use Cycle\ORM\Mapper\DatabaseMapper;
+use Cycle\ORM\Mapper\DisposingMapperInterface;
 use Cycle\ORM\Mapper\Traits\SingleTableTrait;
 use Cycle\ORM\ORMInterface;
 use Cycle\ORM\PromiseMapper\Internal\Hydrator;
@@ -17,7 +18,7 @@ use Doctrine\Instantiator;
  * Provide the ability to carry data over the specific class instances. Supports table inheritance using
  * hidden entity field.
  */
-class PromiseMapper extends DatabaseMapper
+class PromiseMapper extends DatabaseMapper implements DisposingMapperInterface
 {
     use SingleTableTrait;
 
@@ -34,7 +35,9 @@ class PromiseMapper extends DatabaseMapper
         $this->entity = $this->schema->define($role, SchemaInterface::ENTITY);
         $this->children = $this->schema->define($role, SchemaInterface::CHILDREN) ?? [];
         $this->discriminator = $this->schema->define($role, SchemaInterface::DISCRIMINATOR) ?? $this->discriminator;
-        $this->hydrator = new Hydrator();
+        /** @var list<non-empty-string> $relations */
+        $relations = \array_keys($this->relationMap->getRelations());
+        $this->hydrator = new Hydrator($relations);
 
         $this->instantiator = new Instantiator\Instantiator();
     }
@@ -48,6 +51,11 @@ class PromiseMapper extends DatabaseMapper
         return $this->instantiator->instantiate($class);
     }
 
+    /**
+     * @template T of object
+     * @param T $entity
+     * @return T
+     */
     #[\Override]
     public function hydrate(object $entity, array $data): object
     {
@@ -92,5 +100,14 @@ class PromiseMapper extends DatabaseMapper
             $this->extract($entity),
             $this->relationMap->getRelations(),
         );
+    }
+
+    /**
+     * Unsets the relations; column values stay. Readonly relation properties keep their value: they cannot be unset.
+     */
+    #[\Override]
+    public function dispose(object $entity): void
+    {
+        $this->hydrator->unsetRelations($entity);
     }
 }
