@@ -22,8 +22,12 @@ class PromiseMapper extends DatabaseMapper implements DisposingMapperInterface
 {
     use SingleTableTrait;
 
+    /** @var class-string */
     protected string $entity;
+
+    /** @var array<array-key, class-string> Child entity classes by discriminator value. */
     protected array $children = [];
+
     protected Instantiator\Instantiator $instantiator;
     private readonly Hydrator $hydrator;
 
@@ -32,12 +36,16 @@ class PromiseMapper extends DatabaseMapper implements DisposingMapperInterface
         parent::__construct($orm, $role);
 
         $this->schema = $orm->getSchema();
-        $this->entity = $this->schema->define($role, SchemaInterface::ENTITY);
-        $this->children = $this->schema->define($role, SchemaInterface::CHILDREN) ?? [];
-        $this->discriminator = $this->schema->define($role, SchemaInterface::DISCRIMINATOR) ?? $this->discriminator;
-        /** @var list<non-empty-string> $relations */
-        $relations = \array_keys($this->relationMap->getRelations());
-        $this->hydrator = new Hydrator($relations);
+        /** @var class-string $entity */
+        $entity = $this->schema->define($role, SchemaInterface::ENTITY);
+        /** @var array<array-key, class-string>|null $children */
+        $children = $this->schema->define($role, SchemaInterface::CHILDREN);
+        /** @var string|null $discriminator */
+        $discriminator = $this->schema->define($role, SchemaInterface::DISCRIMINATOR);
+        $this->entity = $entity;
+        $this->children = $children ?? [];
+        $this->discriminator = $discriminator ?? $this->discriminator;
+        $this->hydrator = new Hydrator(\array_keys($this->relationMap->getRelations()));
 
         $this->instantiator = new Instantiator\Instantiator();
     }
@@ -68,9 +76,13 @@ class PromiseMapper extends DatabaseMapper implements DisposingMapperInterface
             $relation = $relations[$k];
             $relation->resolve($v, false);
 
-            $data[$k] = $v->hasValue()
-                ? $relation->collect($v->getValue())
-                : new Promise($relation, $v);
+            if ($v->hasValue()) {
+                /** @var iterable|object|null $value A resolved reference holds the loaded data or entities. */
+                $value = $v->getValue();
+                $data[$k] = $relation->collect($value);
+            } else {
+                $data[$k] = new Promise($relation, $v);
+            }
         }
 
         return $this->hydrator->hydrate($entity, $data);
