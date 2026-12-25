@@ -135,5 +135,6 @@ The other drivers run against the shared test databases:
 composer db:up              # or: composer db:up -- mysql
 composer test               # every suite; drivers whose server is down are skipped
 composer test:mysql         # also test:postgres, test:sqlserver
+composer test:mariadb       # MariaDB is opt-in: start it with composer db:up -- mariadb
 composer db:down
 ```
