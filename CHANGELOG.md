@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.1](https://github.com/cycle/orm-promise-mapper/compare/2.1.0...2.1.1) (2026-12-25)
+
+
+### Dependencies
+
+* raise cycle/testing to ^1.0, which adds MariaDB ([8599863](https://github.com/cycle/orm-promise-mapper/commit/85998638c1577b741f1325b6303f9d667cfe7212))
+
 ## [2.1.0](https://github.com/cycle/orm-promise-mapper/compare/2.0.0...2.1.0) (2026-12-19)
 
 
