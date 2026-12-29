@@ -2,6 +2,39 @@
     "name": "cycle/orm-promise-mapper",
     "type": "library",
     "description": "Promise mapper for Cycle ORM",
+    "keywords": [
+        "cycle",
+        "cycle-orm",
+        "orm",
+        "mapper",
+        "promise",
+        "lazy-loading",
+        "data-mapper"
+    ],
+    "homepage": "https://cycle-orm.dev",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Aleksei Gagarin",
+            "homepage": "https://github.com/roxblnfk"
+        },
+        {
+            "name": "Maksim Smakouz",
+            "homepage": "https://github.com/msmakouz"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/cycle/orm-promise-mapper/issues",
+        "source": "https://github.com/cycle/orm-promise-mapper",
+        "docs": "https://cycle-orm.dev/docs/mapper-promise-mapper/current/en",
+        "chat": "https://discord.gg/spiralphp"
+    },
+    "funding": [
+        {
+            "type": "github",
+            "url": "https://github.com/sponsors/cycle"
+        }
+    ],
     "require": {
         "php": ">=8.2",
         "cycle/orm": "^2.20",
@@ -18,7 +51,6 @@
         "spiral/tokenizer": "^3.18",
         "testo/testo": "^0.10.60"
     },
-    "license": "MIT",
     "autoload": {
         "psr-4": {
             "Cycle\\ORM\\PromiseMapper\\": "src/"
