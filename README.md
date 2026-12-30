@@ -137,5 +137,6 @@ composer test               # every suite; drivers whose server is down are skip
 composer test:mysql         # also test:postgres, test:sqlserver
 composer test:mariadb       # MariaDB is opt-in: start it with composer db:up -- mariadb
 composer test:oracle        # Oracle is opt-in: start it with composer db:up -- oracle
+composer test:firebird      # Firebird is opt-in: start it with composer db:up -- firebird
 composer db:down
 ```
