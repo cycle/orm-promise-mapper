@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.1.1](https://github.com/cycle/orm-promise-mapper/compare/2.1.0...2.1.1) (2026-12-30)
+
+
+### Documentation
+
+* pin the Codecov badge link to 1.x ([#38](https://github.com/cycle/orm-promise-mapper/issues/38)) ([743760f](https://github.com/cycle/orm-promise-mapper/commit/743760fff9fe2bb16d63fb5b02d0203f7caa083b))
+
+
+### Dependencies
+
+* raise cycle/testing to ^1.0, which adds MariaDB ([8599863](https://github.com/cycle/orm-promise-mapper/commit/85998638c1577b741f1325b6303f9d667cfe7212))
+
 ## [2.1.0](https://github.com/cycle/orm-promise-mapper/compare/2.0.0...2.1.0) (2026-12-19)
 
 
